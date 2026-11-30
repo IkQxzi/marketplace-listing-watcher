@@ -53,7 +53,6 @@ class GeminiClient:
 
         self._form_payload(self._user_input)
         while self._request_count < self._llm_requests:
-            # breakpoint()
             self._refine_payload()  # Calls _form_payload() also
 
         if not self._payload:
