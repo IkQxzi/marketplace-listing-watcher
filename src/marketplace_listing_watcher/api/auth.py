@@ -104,7 +104,7 @@ def get_access_token(refresh_token: str, app_id: str, cert_id: str) -> str:
     token_info = _read_access_token_info(ACCESS_TOKEN_PATH)
     if (
         not token_info
-        or datetime.now() - datetime.fromisoformat(token_info["expires_at"])
+        or datetime.fromisoformat(token_info["expires_at"]) - datetime.now()
         <= ACCESS_TOKEN_REFRESH_THRESHOLD
     ):
         token_info = _request_access_token_info(refresh_token, app_id, cert_id)
