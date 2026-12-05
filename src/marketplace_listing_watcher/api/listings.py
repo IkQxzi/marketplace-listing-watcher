@@ -26,7 +26,13 @@ from pydantic.alias_generators import to_camel
 from marketplace_listing_watcher.api import (
     ConditionName,
 )
-from marketplace_listing_watcher.core.types import CountryCode, Currency, Percentage, Price, buyingOption
+from marketplace_listing_watcher.core.types import (
+    CountryCode,
+    Currency,
+    Percentage,
+    Price,
+    buyingOption,
+)
 
 
 # TODO: possibly allow CamelCase instantiation
@@ -161,12 +167,20 @@ class Listing(BaseModel):
 
 
 class Seller(BaseModel):
+    """
+    Class to store info about sellers.
+    Does not store username.
+    """
+
     model_config = ConfigDict(
         alias_generator=to_camel, validate_by_alias=True, validate_by_name=True
     )
 
-    username: str
-    feedback_percentage: Percentage
+    feedback_percentage_this_year: Percentage | None = None
+    """
+    Feedback percentage of feedback received this year.
+    None when seller has no feedback this year.
+    """
     feedback_score: Annotated[
         int, Field(ge=0)
     ]  # Have no idea what the scale of this is yet
@@ -174,6 +188,16 @@ class Seller(BaseModel):
         Literal["BUSINESS", "INDIVIDUAL"] | None,
         Field(validation_alias=AliasPath("sellerAccountType")),
     ] = None
+
+    @field_validator("feedback_percentage_this_year", mode="after")
+    @classmethod
+    def convert_zero_feedback_percentage_to_none(
+        cls, v: Percentage | None
+    ) -> Percentage | None:
+        if v and v == 0:
+            return None
+
+        return v
 
 
 class MarketingInfo(BaseModel):
