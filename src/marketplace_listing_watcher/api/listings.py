@@ -15,7 +15,6 @@ from pydantic import (
     ConfigDict,
     Field,
     HttpUrl,
-    PlainValidator,
     computed_field,
     field_serializer,
     field_validator,
@@ -23,10 +22,14 @@ from pydantic import (
 )
 from pydantic.alias_generators import to_camel
 
-from marketplace_listing_watcher.api import (
-    ConditionName,
+from marketplace_listing_watcher.api.constants import ConditionId
+from marketplace_listing_watcher.core.types import (
+    CountryCode,
+    Currency,
+    Percentage,
+    Price,
+    buyingOption,
 )
-from marketplace_listing_watcher.core.types import CountryCode, Currency, Percentage, Price, buyingOption
 
 
 # TODO: possibly allow CamelCase instantiation
@@ -63,7 +66,9 @@ class Listing(BaseModel):
     has_coupons: Annotated[bool, Field(validation_alias=AliasPath("availableCoupons"))]
 
     # ---------- Condition ----------
-    condition: Annotated[ConditionName, PlainValidator(lambda v: v.upper())]
+    condition: str
+    """Conditions from the API response do not match the ones valid in request headers."""
+    condition_id: ConditionId
 
     # ---------- Dates ----------
     def to_dt(v: str) -> datetime:
@@ -98,6 +103,11 @@ class Listing(BaseModel):
 
     # ---------- Misc. ----------
     priority_listing: bool
+
+    @field_validator("condition_id", mode="before")
+    @classmethod
+    def convert_condition_id_to_int(cls, v: str) -> int:
+        return int(v)
 
     @field_validator("web_url")
     @classmethod
@@ -161,12 +171,20 @@ class Listing(BaseModel):
 
 
 class Seller(BaseModel):
+    """
+    Class to store info about sellers.
+    Does not store username.
+    """
+
     model_config = ConfigDict(
         alias_generator=to_camel, validate_by_alias=True, validate_by_name=True
     )
 
-    username: str
-    feedback_percentage: Percentage
+    feedback_percentage_this_year: Percentage | None = None
+    """
+    Feedback percentage of feedback received this year.
+    None when seller has no feedback this year.
+    """
     feedback_score: Annotated[
         int, Field(ge=0)
     ]  # Have no idea what the scale of this is yet
@@ -174,6 +192,16 @@ class Seller(BaseModel):
         Literal["BUSINESS", "INDIVIDUAL"] | None,
         Field(validation_alias=AliasPath("sellerAccountType")),
     ] = None
+
+    @field_validator("feedback_percentage_this_year", mode="after")
+    @classmethod
+    def convert_zero_feedback_percentage_to_none(
+        cls, v: Percentage | None
+    ) -> Percentage | None:
+        if v and v == 0:
+            return None
+
+        return v
 
 
 class MarketingInfo(BaseModel):

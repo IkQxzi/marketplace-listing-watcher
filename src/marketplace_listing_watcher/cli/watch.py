@@ -45,13 +45,15 @@ def _calculate_polling_interval(api_key_daily_limit: int = 5000) -> float:
 
 def get_listings_on_loop(
     searcher: ListingSearcher,
-    access_token: str,
     bot: DiscordBot,
     polling_interval: float,
 ) -> None:
-    """Retrieve latest listings on a loop, indefinitely."""
+    """
+    Retrieve latest listings on a loop, indefinitely.
+    Assumes API creds have been checked already.
+    """
     while True:
-        breakpoint()
+        access_token = get_access_token(REFRESH_TOKEN, APP_ID, CERT_ID)
         listings = searcher.get_latest_listings_and_alert(access_token, bot)
 
         logging.info(f"Sleeping for {polling_interval} seconds.")
@@ -99,6 +101,7 @@ def main(
 ) -> None:
 
     _check_creds()
+
     access_token = get_access_token(REFRESH_TOKEN, APP_ID, CERT_ID)
 
     polling_interval = _calculate_polling_interval(api_key_daily_limit)
@@ -131,4 +134,4 @@ def main(
 
     bot = DiscordBot(DISCORD_WEBHOOK_URL)
 
-    get_listings_on_loop(searcher, access_token, bot, polling_interval)
+    get_listings_on_loop(searcher, bot, polling_interval)
