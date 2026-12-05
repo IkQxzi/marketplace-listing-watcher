@@ -15,7 +15,6 @@ from pydantic import (
     ConfigDict,
     Field,
     HttpUrl,
-    PlainValidator,
     computed_field,
     field_serializer,
     field_validator,
@@ -23,9 +22,7 @@ from pydantic import (
 )
 from pydantic.alias_generators import to_camel
 
-from marketplace_listing_watcher.api import (
-    ConditionName,
-)
+from marketplace_listing_watcher.api.constants import ConditionId
 from marketplace_listing_watcher.core.types import (
     CountryCode,
     Currency,
@@ -69,7 +66,9 @@ class Listing(BaseModel):
     has_coupons: Annotated[bool, Field(validation_alias=AliasPath("availableCoupons"))]
 
     # ---------- Condition ----------
-    condition: Annotated[ConditionName, PlainValidator(lambda v: v.upper())]
+    condition: str
+    """Conditions from the API response do not match the ones valid in request headers."""
+    condition_id: ConditionId
 
     # ---------- Dates ----------
     def to_dt(v: str) -> datetime:
@@ -104,6 +103,11 @@ class Listing(BaseModel):
 
     # ---------- Misc. ----------
     priority_listing: bool
+
+    @field_validator("condition_id", mode="before")
+    @classmethod
+    def convert_condition_id_to_int(cls, v: str) -> int:
+        return int(v)
 
     @field_validator("web_url")
     @classmethod
