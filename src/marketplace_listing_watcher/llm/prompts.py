@@ -36,8 +36,7 @@ Filters:
 real item costs. If they give no price, set both bounds to null.
 - `conditions` (`NEW` / `USED` / `UNSPECIFIED`): set it only if the user states a preference.
 - `buying_options`: set it only if the user mentions auctions ("AUCTION"), Buy It Now (`FIXED_PRICE`), offers (`BEST_OFFER`) or classified ads. Otherwise null.
-- `item_start_date`: **leave it out** unless the user mentions when items were listed. It defaults to "now", so only listings that appear from now on are found. Set it to
-null only if the user wants existing listings too.
+- `item_start_date`: **leave it out** unless the user mentions when items were listed. It defaults to now, so only listings that appear from now on are found.
 - `item_end_date`: set it only for things like "auctions ending in the next 24 hours".
 - `sellers` / `seller_account_types`: set them only if the user mentions particular sellers, or private vs business sellers.
 

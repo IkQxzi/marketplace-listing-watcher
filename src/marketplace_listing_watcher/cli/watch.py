@@ -55,6 +55,9 @@ def get_listings_on_loop(
     while True:
         access_token = get_access_token(REFRESH_TOKEN, APP_ID, CERT_ID)
         listings = searcher.get_latest_listings_and_alert(access_token, bot)
+        breakpoint()
+
+        exit()
 
         logging.info(f"Sleeping for {polling_interval} seconds.")
         time.sleep(polling_interval)
@@ -68,6 +71,7 @@ def main(
             "-g", "--generate", help="Natural language to generate a payload from."
         ),
     ] = "",
+    existing: Annotated[bool, typer.Option("-e|--existing")] = False,
     json_path_str: Annotated[
         str,
         typer.Option(
@@ -129,6 +133,12 @@ def main(
         payload = client.generate_payload()
 
     logging.info("Loaded payload.")
+
+    # Retrieves all listings
+    if existing:
+        payload.filter.item_start_date = None
+
+    breakpoint()
 
     searcher = ListingSearcher(payload, TEMP_ACTIVE_DIR)
 

@@ -67,7 +67,7 @@ A tool which enables users to setup watchers of specific products with no knowle
 ### Example usage
 - `mlw watch -g "used ps5 under 500"`
     - Output: Filter for only new used ps5 consoles, excluding non-console listings, upper price cap of 500, reasonable lower price cap
-- `mlw watch -g "existing iphone 18"`
+- `mlw watch -e -g "iphone 18"`
     - Output: Filter for active iphone 18s at any price, assuming base model (excluding Pro/Max lineup).
 - `mlw watch -g "samsung s24 ultra" -d 1000`
     - Will only poll up to 1000 times per day (up from the default 5000)
@@ -81,6 +81,7 @@ A tool which enables users to setup watchers of specific products with no knowle
 ### Setting Up Filters
 - Currently, there are three types of filters supported: automatic filters, simplified filters, and full (manual) filters.
 - Filters are per-watcher-call, meaning they do not automatically persist across sessions. This will be implemented in future.
+- All filters default to showing only new listings; pass `-e` to retrieve all listings, including currently active ones.
 **Automatic filters:**
 - Use with `mlw -g [natural language description]`
 **Simplified filters:**
