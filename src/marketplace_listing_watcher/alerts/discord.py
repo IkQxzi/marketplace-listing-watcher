@@ -56,7 +56,7 @@ class DiscordBot:
                         {"name": "Web URL", "value": str(listing.web_url)},
                         {
                             "name": "Origin Time",
-                            "value": f"{listing.item_origin_date.isoformat()}",
+                            "value": f"{listing.origin_timestamp.isoformat()}",
                         },
                         {
                             "name": "Total Price",

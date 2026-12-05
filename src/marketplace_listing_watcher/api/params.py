@@ -70,8 +70,8 @@ class SearchEndpointPayload(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
         defer_build=True,  # So classes defined lower in file can be type-hinted to
-        frozen=True,
         use_attribute_docstrings=True,
+        validate_assignment=True,
         serialize_by_alias=True,
     )
 
@@ -269,7 +269,9 @@ class SearchEndpointParam(BaseModel, ABC):
     otherwise serialisation will return a dict.
     """
 
-    model_config = ConfigDict(extra="forbid", use_attribute_docstrings=True)
+    model_config = ConfigDict(
+        extra="forbid", use_attribute_docstrings=True, validate_assignment=True
+    )
 
     @abstractmethod
     def serialize(

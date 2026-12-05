@@ -10,7 +10,11 @@ from pathlib import Path
 import requests
 
 from marketplace_listing_watcher.alerts.core import Alerter
-from marketplace_listing_watcher.api.listings import Listing, sort_listings
+from marketplace_listing_watcher.api.listings import (
+    Listing,
+    create_listings,
+    sort_listings,
+)
 from marketplace_listing_watcher.api.params import (
     DatetimeRange,
     SearchEndpointPayload,
@@ -229,9 +233,13 @@ class ListingSearcher:
             )
 
     def clean_listings(self, resp: SearchEndpointResponse) -> list[Listing]:
-        """Clean listings from response and return them."""
+        """
+        Create listing objects from response,
+        remove duplicates,
+        and return them.
+        """
 
-        listings = [Listing.model_validate(listing) for listing in resp.item_summaries]
+        listings = create_listings(resp.item_summaries, datetime.now())
 
         # Have to manually filter because API always pads out payload limit
         # Must be strict to not retrieve any stale
@@ -239,7 +247,7 @@ class ListingSearcher:
             listings = [
                 listing
                 for listing in listings
-                if listing.item_origin_date > self.latest_timestamp
+                if listing.origin_timestamp > self.latest_timestamp
             ]
         sort_listings(listings)
 

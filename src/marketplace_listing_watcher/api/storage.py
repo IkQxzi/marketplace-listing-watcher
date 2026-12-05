@@ -138,7 +138,7 @@ def read_latest_listing_timestamp(data_path: Path, oldest_first=True) -> datetim
         # Should ensure datetime on its own
         latest_timestamp = Listing.model_validate_json(
             latest_listing_json
-        ).item_origin_date
+        ).origin_timestamp
 
         logging.debug(f"Latest timestamp requested: {latest_timestamp.isoformat()}")
 
