@@ -8,6 +8,7 @@ EXAMPLE_LISTING_ARGS = {
     "buying_options": ["FIXED_PRICE"],
     "has_coupons": False,
     "condition": "NEW",
+    "conditionId": 1000,
     "item_origin_date": datetime.now().isoformat(),
     "item_creation_date": datetime.now().isoformat(),
     "href": "https://example.com",
